@@ -1,0 +1,9 @@
+probes.1.bias,task.target_width,pick_eig_bits,net_regret_eig_bits,pick_decision_bits,net_regret_decision_bits,pick_task_value,net_regret_task_value,pick_net_gain,net_regret_net_gain
+0.0,0.1,m2mu_b,0.0,m2mu_b,0.0,m2mu_b,0.0,m2mu_b,0.0
+0.0,0.4,m2mu_b,0.0005138561728199598,m2mu_b,0.0005138561728199598,m2mu_a,0.0,m2mu_a,0.0
+0.02,0.1,m2mu_b,0.0,m2mu_b,0.0,m2mu_b,0.0,m2mu_b,0.0
+0.02,0.4,m2mu_b,0.0005138561728199598,m2mu_b,0.0005138561728199598,m2mu_a,0.0,m2mu_a,0.0
+0.04,0.1,m2mu_b,0.0,m2mu_b,0.0,m2mu_b,0.0,m2mu_b,0.0
+0.04,0.4,m2mu_b,0.0005138561728199598,m2mu_b,0.0005138561728199598,m2mu_a,0.0,m2mu_a,0.0
+0.08,0.1,m2mu_b,0.0,m2mu_b,0.0,m2mu_b,0.0,m2mu_b,0.0
+0.08,0.4,m2mu_b,0.0005138561728199598,m2mu_b,0.0005138561728199598,m2mu_a,0.0,m2mu_a,0.0

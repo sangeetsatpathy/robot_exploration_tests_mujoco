@@ -1,0 +1,18 @@
+# Biased and unbiased copies of the same probe, side by side. Both read m²μ with the same noise and
+# cost; m2mu_b has a true bias the robot does not model (assumed bias 0). A precise mass probe is
+# included as an alternative.
+# Expectation: before any data, every strategy rates the two copies identically (they look the same
+# under the robot's assumed model), so it picks between them by chance, and outcomes differ.
+# A baseline for future work where the robot reasons about, or learns, sensor bias.
+probes:
+  - {name: m2mu_a, measures: "m**2*mu", noise: {std: 0.02}, effort: 0.05}
+  - {name: m2mu_b, measures: "m**2*mu", noise: {std: 0.02}, bias: 0.0, effort: 0.05, assumed: {bias: 0.0}}
+  - {name: mass, measures: "m", noise: 0.01, effort: 0.05}
+experiment:
+  name: mixed_bias
+  strategies: [direct, random_probe, info_gain, decision_info, task_aware, oracle]
+  n_trials: 300
+  n_workers: 4
+  sweep:
+    probes.1.bias: [0.0, 0.02, 0.04, 0.08]
+    task.target_width: [0.1, 0.4]

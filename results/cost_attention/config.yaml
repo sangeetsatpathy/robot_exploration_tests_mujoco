@@ -1,0 +1,128 @@
+seed: 0
+physics:
+  masses:
+  - 0.8
+  - 1.0
+  - 1.25
+  frictions:
+  - 0.2
+  - 0.25
+  - 0.3
+  gravity: 9.81
+  timestep: 0.002
+  horizon: 4.0
+  block_half_size: 0.05
+  true_params: grid
+  actuation_noise: 0.01
+task:
+  target: 1.0
+  target_width: 0.2
+  max_probes: 1
+  push_forces:
+    logspace:
+    - 0.5
+    - 100.0
+    - 80
+  push_durations:
+  - 0.05
+  - 0.1
+  - 0.2
+probes:
+- name: lift
+  measures: 15/m - g
+  noise:
+    std: 0.5
+  state_change:
+    height: 0.02*(15/m - g)
+  effort: 0.03
+- name: tilt
+  measures: g*(0.342 - 0.940*mu)
+  noise:
+    std: 0.15
+  state_change:
+    displacement: 0.125*g*(0.342 - 0.940*mu)
+  effort: 0.04
+- name: drag
+  measures: mu*m*g
+  noise:
+    std: 0.2
+  state_change:
+    displacement: 0.05
+  effort: 0.02
+- name: nudge
+  measures: 1.0/(2*g*m**2*mu)
+  noise:
+    std: 0.03
+  state_change:
+    displacement: 1.0/(2*g*m**2*mu)
+  effort: 0.02
+state:
+  height: 0.0
+  displacement: 0.0
+state_cost: 0.5*height + 0.5*displacement
+sensing:
+  noise_scale: 1.0
+costs:
+  success_reward: 1.0
+belief:
+  prior: uniform
+experiment:
+  name: cost_attention
+  strategies:
+  - direct
+  - info_gain
+  - name: info_gain_c2
+    type: info_gain
+    cost_weight: 2
+    allow_skip: true
+  - name: info_gain_c5
+    type: info_gain
+    cost_weight: 5
+    allow_skip: true
+  - name: info_gain_c10
+    type: info_gain
+    cost_weight: 10
+    allow_skip: true
+  - name: info_gain_c20
+    type: info_gain
+    cost_weight: 20
+    allow_skip: true
+  - decision_info
+  - name: decision_info_c2
+    type: decision_info
+    cost_weight: 2
+    allow_skip: true
+  - name: decision_info_c5
+    type: decision_info
+    cost_weight: 5
+    allow_skip: true
+  - name: decision_info_c10
+    type: decision_info
+    cost_weight: 10
+    allow_skip: true
+  - name: decision_info_c20
+    type: decision_info
+    cost_weight: 20
+    allow_skip: true
+  - name: task_aware_nocost
+    type: task_aware
+    cost_weight: 0
+    allow_skip: false
+  - task_aware
+  - oracle
+  n_trials: 300
+  sweep:
+    task.target_width:
+    - 0.05
+    - 0.1
+    - 0.2
+    - 0.4
+    - 0.8
+    sensing.noise_scale:
+    - 0.5
+    - 1
+    - 2
+    - 4
+  n_workers: 4
+  probe_score_samples: 256
+  cache_dir: .cache

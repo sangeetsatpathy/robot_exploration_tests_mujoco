@@ -1,0 +1,76 @@
+seed: 0
+physics:
+  masses:
+  - 0.8
+  - 1.0
+  - 1.25
+  frictions:
+  - 0.2
+  - 0.25
+  - 0.3
+  gravity: 9.81
+  timestep: 0.002
+  horizon: 4.0
+  block_half_size: 0.05
+  true_params: grid
+  actuation_noise: 0.01
+task:
+  target: 1.0
+  target_width: 0.2
+  max_probes: 1
+  push_forces:
+    logspace:
+    - 0.5
+    - 100.0
+    - 80
+  push_durations:
+  - 0.05
+  - 0.1
+  - 0.2
+probes:
+- name: m2mu
+  measures: m**2*mu
+  noise:
+    std: 0.02
+  bias: 0.0
+  effort: 0.05
+  assumed:
+    bias: 0.0
+state:
+  height: 0.0
+  displacement: 0.0
+state_cost: 0.5*height + 0.5*displacement
+sensing:
+  noise_scale: 1.0
+costs:
+  success_reward: 1.0
+belief:
+  prior: uniform
+experiment:
+  name: sensor_mismatch
+  strategies:
+  - direct
+  - task_aware
+  - name: task_aware_map
+    type: task_aware
+    controller: map
+  - oracle
+  n_trials: 300
+  sweep:
+    probes.0.bias:
+    - -0.08
+    - -0.04
+    - -0.02
+    - 0.0
+    - 0.02
+    - 0.04
+    - 0.08
+    task.target_width:
+    - 0.1
+    - 0.4
+    physics.true_params:
+    - grid
+    - continuous
+  n_workers: 4
+  probe_score_samples: 256
+  cache_dir: .cache

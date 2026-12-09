@@ -1,0 +1,24 @@
+# Main experiment. Default probes (lift, tilt, drag, nudge; see src/probex/config.py), each a
+# formula in m, mu, g with its own noise, state change and effort. MuJoCo only simulates the push.
+#
+# Main question: which probe-picking strategy finds the useful probe?   (target width x noise)
+# Standard cross factors:
+#   controller   full belief vs θ̂ (the *_map variants)
+#   truth        on the 9-model grid vs anywhere in between (physics.true_params)
+experiment:
+  name: generalized
+  strategies:
+    - direct
+    - random_probe
+    - info_gain
+    - {name: info_gain_map, type: info_gain, controller: map}
+    - decision_info
+    - task_aware
+    - {name: task_aware_map, type: task_aware, controller: map}
+    - oracle
+  n_trials: 300
+  n_workers: 4
+  sweep:
+    task.target_width: [0.05, 0.1, 0.2, 0.4, 0.8]
+    sensing.noise_scale: [0.5, 1, 2, 4]
+    physics.true_params: [grid, continuous]

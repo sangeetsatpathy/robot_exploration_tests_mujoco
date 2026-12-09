@@ -1,0 +1,30 @@
+# Separate "pays attention to cost" from "judges probes by task success".
+# Every picker uses the same rule: argmax  benefit − cost_weight · expected cost, and with
+# allow_skip it doesn't probe when that is ≤ 0. Only the benefit differs:
+#   info_gain      bits about the model        decision_info  bits about the decision
+#   task_aware     gain in P(success)          (utility units, so its natural cost_weight is 1)
+# Bits and utility have different units, so the information pickers get a sweep of cost_weights
+# (bits one unit of cost is worth). Compare each with task_aware, and task_aware with its
+# cost-blind version.
+experiment:
+  name: cost_attention
+  strategies:
+    - direct
+    - info_gain                                                           # cost-blind
+    - {name: info_gain_c2,  type: info_gain, cost_weight: 2,  allow_skip: true}
+    - {name: info_gain_c5,  type: info_gain, cost_weight: 5,  allow_skip: true}
+    - {name: info_gain_c10, type: info_gain, cost_weight: 10, allow_skip: true}
+    - {name: info_gain_c20, type: info_gain, cost_weight: 20, allow_skip: true}
+    - decision_info                                                       # cost-blind
+    - {name: decision_info_c2,  type: decision_info, cost_weight: 2,  allow_skip: true}
+    - {name: decision_info_c5,  type: decision_info, cost_weight: 5,  allow_skip: true}
+    - {name: decision_info_c10, type: decision_info, cost_weight: 10, allow_skip: true}
+    - {name: decision_info_c20, type: decision_info, cost_weight: 20, allow_skip: true}
+    - {name: task_aware_nocost, type: task_aware, cost_weight: 0, allow_skip: false}
+    - task_aware                                                          # cost_weight 1, allow_skip
+    - oracle
+  n_trials: 300
+  n_workers: 4
+  sweep:
+    task.target_width: [0.05, 0.1, 0.2, 0.4, 0.8]
+    sensing.noise_scale: [0.5, 1, 2, 4]

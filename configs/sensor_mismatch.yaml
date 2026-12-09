@@ -1,0 +1,18 @@
+# Wrong sensor model: the true m2mu probe has a constant bias, but the robot assumes it is unbiased.
+# Grid spacing of m^2*mu is ~0.03-0.08, so biases of that size make the belief confidently wrong.
+# Cross factors: controller (full belief vs θ̂), truth (grid vs continuous): two kinds of wrong model.
+probes:
+  - {name: m2mu, measures: "m**2*mu", noise: {std: 0.02}, bias: 0.0, effort: 0.05, assumed: {bias: 0.0}}
+experiment:
+  name: sensor_mismatch
+  strategies:
+    - direct
+    - task_aware
+    - {name: task_aware_map, type: task_aware, controller: map}
+    - oracle
+  n_trials: 300
+  n_workers: 4
+  sweep:
+    probes.0.bias: [-0.08, -0.04, -0.02, 0.0, 0.02, 0.04, 0.08]
+    task.target_width: [0.1, 0.4]
+    physics.true_params: [grid, continuous]

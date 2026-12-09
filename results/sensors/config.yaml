@@ -1,0 +1,87 @@
+seed: 0
+physics:
+  masses:
+  - 0.8
+  - 1.0
+  - 1.25
+  frictions:
+  - 0.2
+  - 0.25
+  - 0.3
+  gravity: 9.81
+  timestep: 0.002
+  horizon: 4.0
+  block_half_size: 0.05
+  true_params: grid
+  actuation_noise: 0.01
+task:
+  target: 1.0
+  target_width: 0.2
+  max_probes: 1
+  push_forces:
+    logspace:
+    - 0.5
+    - 100.0
+    - 80
+  push_durations:
+  - 0.05
+  - 0.1
+  - 0.2
+probes:
+- name: mass
+  measures: m
+  noise: 0.01
+  effort: 0.05
+- name: friction
+  measures: mu
+  noise: 0.002
+  effort: 0.05
+- name: m2mu
+  measures: m**2*mu
+  noise: 0.06
+  effort: 0.05
+state:
+  height: 0.0
+  displacement: 0.0
+state_cost: 0.5*height + 0.5*displacement
+sensing:
+  noise_scale: 1.0
+costs:
+  success_reward: 1.0
+belief:
+  prior: uniform
+experiment:
+  name: sensors
+  strategies:
+  - direct
+  - random_probe
+  - info_gain
+  - name: info_gain_map
+    type: info_gain
+    controller: map
+  - decision_info
+  - task_aware
+  - name: task_aware_map
+    type: task_aware
+    controller: map
+  - oracle
+  n_trials: 300
+  sweep:
+    task.target_width:
+    - 0.05
+    - 0.1
+    - 0.2
+    - 0.4
+    - 0.8
+    probes.2.noise:
+    - 0.01
+    - 0.03
+    - 0.06
+    - 0.1
+    - 0.2
+    physics.true_params:
+    - grid
+    - continuous
+  n_workers: 4
+  probe_score_samples: 256
+  cache_dir: .cache

@@ -1,0 +1,27 @@
+# Probes that read single quantities, with no state change and equal effort (cost plays no part):
+#   mass      reads m        precisely   -> identifies the mass (1.58 bits) but not friction
+#   friction  reads mu       precisely   -> identifies friction (1.58 bits) but not mass
+#   m2mu      reads m^2*mu   noisily     -> fewer bits, but it is what the task push depends on
+# Main question: does information gain pick a probe that measures the wrong thing?
+# Cross factors: controller (full belief vs θ̂), truth (grid vs continuous).
+probes:
+  - {name: mass, measures: "m", noise: 0.01, effort: 0.05}
+  - {name: friction, measures: "mu", noise: 0.002, effort: 0.05}
+  - {name: m2mu, measures: "m**2*mu", noise: 0.06, effort: 0.05}
+experiment:
+  name: sensors
+  strategies:
+    - direct
+    - random_probe
+    - info_gain
+    - {name: info_gain_map, type: info_gain, controller: map}
+    - decision_info
+    - task_aware
+    - {name: task_aware_map, type: task_aware, controller: map}
+    - oracle
+  n_trials: 300
+  n_workers: 4
+  sweep:
+    task.target_width: [0.05, 0.1, 0.2, 0.4, 0.8]
+    probes.2.noise: [0.01, 0.03, 0.06, 0.1, 0.2]
+    physics.true_params: [grid, continuous]

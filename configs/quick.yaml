@@ -1,0 +1,8 @@
+# Smoke test (~10 s): the whole pipeline end to end.
+experiment:
+  name: quick
+  n_trials: 30
+  n_workers: 2
+  sweep:
+    task.target_width: [0.1, 0.8]
+    sensing.noise_scale: [0.5, 2]

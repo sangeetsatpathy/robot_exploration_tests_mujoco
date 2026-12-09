@@ -1,0 +1,13 @@
+variant,base,factor,level,mean_diff
+task_aware_map,task_aware,(all),,-0.06333333333333332
+task_aware_map,task_aware,probes.0.bias,-0.08,-0.024166666666666666
+task_aware_map,task_aware,probes.0.bias,-0.04,-0.03916666666666667
+task_aware_map,task_aware,probes.0.bias,-0.02,-0.03916666666666667
+task_aware_map,task_aware,probes.0.bias,0.0,-0.028333333333333332
+task_aware_map,task_aware,probes.0.bias,0.02,-0.07416666666666667
+task_aware_map,task_aware,probes.0.bias,0.04,-0.15
+task_aware_map,task_aware,probes.0.bias,0.08,-0.08833333333333333
+task_aware_map,task_aware,task.target_width,0.1,-0.005952380952380953
+task_aware_map,task_aware,task.target_width,0.4,-0.1207142857142857
+task_aware_map,task_aware,physics.true_params,continuous,-0.02357142857142857
+task_aware_map,task_aware,physics.true_params,grid,-0.10309523809523809
