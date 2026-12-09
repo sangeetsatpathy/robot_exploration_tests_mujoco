@@ -210,7 +210,7 @@ Tables (whole experiment):
 * `probe_choice.csv`: how often each strategy ran each probe
 
 Figures (per combination of extra factors):
-
+NOTE (a lot of these figures are not useful and are AI slop -- had to curate which ones were interesting for the writeup)
 * `success.png`, `utility.png`, `probe_rate.png`, `cost.png`: per strategy vs x, faceted by the second key
 * `pick_map.png`: which probe each objective picks in every cell, coloured by the net value it loses (where each objective goes wrong)
 * `probe_scores.png`: info gain vs E[success] for every probe
@@ -218,82 +218,13 @@ Figures (per combination of extra factors):
 * `gain_vs_normalized_width.png`: success gain vs target width / prior outcome spread
 
 ## Results so far (300 trials per cell)
-
-Utility unless noted (success − cost). "On-grid" = the true block is one of the 9 models.
-
-**Main experiment (`generalized`, on-grid): the pickers choose different probes, and costs decide.**
-
-* *Low noise (×0.5):* at narrow targets every picker chooses **nudge** (reads m²μ directly) and all
-  tie. At width 0.8 task_aware switches to the cheaper **drag** (0.96 vs 0.87).
-* *Noise ×1:* task_aware and info_gain pick drag, decision_info nudge; within 0.02 except width 0.8.
-* *Noise ×2:* the information pickers switch to **lift** (mass only, costly to undo); task_aware
-  keeps drag: 0.36 vs 0.22 (width 0.1), 0.43 vs 0.28 (width 0.2), 0.64 vs 0.55 (width 0.4).
-* *Noise ×4:* every probe is weak; near `direct` at narrow targets, a tie at width 0.8.
-* `pick_map__true_params=grid.png` shows this in one picture.
-
-**Probes that measure the wrong thing (`sensors`, on-grid).** Exact mass/friction readings carry 1.58
-bits; a noisy m²μ reading (std 0.06) about 1 bit, but it's what the task needs. Only task_aware picks
-m²μ (width 0.1: 0.38 vs 0.24; width 0.2: 0.44 vs 0.28). decision_info correctly downgrades friction
-at wider targets but still prefers exact mass, because it doesn't credit hedge pushes.
-
-**Biased sensors (`sensor_mismatch`, `mixed_bias`).**
-
-* An unmodelled bias on the m²μ probe makes the belief confidently wrong: success at width 0.1, on-grid,
-  falls from 0.74 (no bias) to 0.09 (bias −0.08), worse than not probing (0.20).
-* With biased and unbiased copies side by side (`mixed_bias`), every picker splits ~50/50 between them
-  at every bias level: before any data the two look identical under the robot's model. Success falls
-  with bias (task_aware at width 0.1: 0.74 → 0.43) because half the time it uses the biased copy.
-  Telling them apart needs bias in the robot's model, or learning (see NOTES_FOR_WRITEUP.md).
-
-**Cross factor 1, controller (hedging).** `variant_effects.csv` in each experiment. θ̂ costs info_gain
-0.07 and task_aware 0.05 utility on average (`generalized`). The loss peaks at medium width
-(width 0.4: info_gain −0.19, task_aware −0.13) and grows with noise. It is small at narrow targets
-(no push can cover two models) and when a probe settles the model. In `sensors` it appears once the m²μ
-probe is noisy (−0.11 at noise ≥ 0.06). In `sensor_mismatch` hedging matters much more on-grid (−0.10)
-than off-grid (−0.02), and most for a positive bias (−0.15 at +0.04).
-
-**Cross factor 2, truth off the grid.** `factor_effects.csv`, factor `physics.true_params`:
-
-| `generalized` | on-grid | off-grid |
-|---|---|---|
-| task_aware | 0.551 | 0.412 |
-| info_gain | 0.521 | 0.410 |
-| decision_info | 0.518 | 0.397 |
-| oracle (nearest grid model) | 0.896 | 0.498 |
-| direct | 0.314 | 0.315 |
-
-* Everything with a model gets much worse; `direct` doesn't change (it never trusted the grid).
-* **task_aware's advantage disappears off-grid** (0.030 → 0.002 over info_gain; `sensors`: 0.023 →
-  0.002). Planning for the task relies on the model's predictions being right; when no hypothesis is
-  exactly right, its edge over plain information gathering vanishes.
-* Combined with an unmodelled bias (`sensor_mismatch`), the two errors compound: at bias ±0.08
-  off-grid, success is 0.00–0.02, below not probing (0.09).
-
-**Cost attention vs. caring about success (`cost_attention`).** Same settings as `generalized`
-(on-grid); the information pickers run with cost_weight 0, 2, 5, 10, 20 (bits per unit cost, with
-skipping), task_aware with and without cost. Mean utility over all 20 cells:
-
-| | ignores cost | counts cost |
-|---|---|---|
-| info_gain | 0.521 | 0.513 at best single weight (0.530 re-tuned per cell in hindsight) |
-| decision_info | 0.518 | 0.529 at best single weight (0.553 re-tuned per cell) |
-| task_aware | 0.534 | **0.551** (no tuning) |
-
-* Cost attention alone barely helps info_gain: the penalty moves it from nudge to drag at narrow
-  low-noise targets, where nudge is needed (0.51 vs 0.63), and at noise ×2 it stays on lift until it
-  stops probing altogether.
-* Caring about success alone helps a little (0.521 → 0.534); both together help most (0.551).
-* A bit of information is worth a lot of success at a narrow target and almost nothing at a wide one,
-  so "bits per unit cost" has no fixed exchange rate. task_aware's benefit is already in success
-  units, so its cost weight is just 1.
+read writeup
 
 ## Known limitations
 
 * Truth is on the candidate grid unless `physics.true_params: continuous`; the truth cross factor shows performance drops sharply, and task_aware loses its edge, when it isn't.
-* Myopic: each probe is chosen one step ahead; probe *sets* are not planned jointly.
-* Probes are formulas you choose, including how measurement and side effects are linked; check
+* Each probe is chosen one at a time. we might want to choose multiple at once in real life. Extension maybe.
+* Probes are formulas you choose, including how measurement and side effects are linked; need to check
   conclusions over several probe designs.
 * `decision_info` uses one definition of decision similarity (`strategies.decision_similarity`).
-* Probe and cost expressions are evaluated as Python/numpy from the config; only use trusted configs.
-* The uniform-noise likelihood has a soft edge (so one outlier can't zero out every model); it's not exactly normalised.
 * 1-D, rectangular pulses, Coulomb friction only; parameters fixed within a trial.
