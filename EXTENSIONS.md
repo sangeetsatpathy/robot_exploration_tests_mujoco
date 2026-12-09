@@ -26,9 +26,8 @@ Ideas raised while designing this project, grouped by theme. Status: ✓ support
 |---|---|---|
 | Sequential (adaptive) probing | ✓ | `task.max_probes > 1`: each probe chosen after seeing the previous result; task_aware stops when another isn't worth it. Greedy (one step ahead). |
 | **Batch (non-adaptive) probe sets** | ○ | Score every combination of probes together, with total cost, and run the best set. Finds pairs weak alone but strong together (m and μ → m²μ). Experiment: single vs. adaptive sequence vs. batch at equal cost. |
-| Non-myopic planning | ○ | Plan several probes ahead instead of one step. |
 
-## Exploration objectives
+## Exploration objectives (these ideas are AI, proceed with caution, but might inspire something)
 
 | idea | status | notes |
 |---|---|---|
@@ -64,17 +63,3 @@ Ideas raised while designing this project, grouped by theme. Status: ✓ support
 | Informative first attempt (dual control) | ○ | The first push both makes progress and gathers information (e.g. aim short on purpose, then correct). Is a dedicated probe ever better than a clever first attempt? |
 | Parameters that change mid-course | ○ | People add or remove objects between pushes; friction drifts. The belief must track change (e.g. a hidden Markov model). |
 | Noisy cues about what changed | ○ | A person walking by or an audio cue hints at which source (mass vs friction) caused a miss, without certainty. |
-
-## Next quarter (mentor's suggestions)
-
-| idea | status | notes |
-|---|---|---|
-| Learned dynamics models | ○ | Replace the 9-model prediction table with a learned model; same strategies and evaluation. |
-| Learned exploration policies (ASID-style) | ○ | Compare against these baselines. |
-
-## Applications and tooling
-
-| idea | status | notes |
-|---|---|---|
-| Drone / aircraft with changing inertia | ○ | Sangeet's longer-term interest; needs safe exploration. |
-| MuJoCo viewer replay | ○ | Script to watch a task push, for checking the physics visually. |
